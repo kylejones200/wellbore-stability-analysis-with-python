@@ -8,6 +8,21 @@ import logging
 import numpy as np
 import matplotlib.pyplot as plt
 from datetime import datetime
+import yaml
+
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format='%(message)s')
@@ -66,7 +81,7 @@ mud_min_ppg = np.array([pressure_to_ppg(shmin_mpa[i] * 1.05, depth[i]) for i in 
 mud_max_ppg = np.array([pressure_to_ppg((3 * shmin_mpa[i] - shmax_mpa[i]) / 2, depth[i]) for i in range(len(depth))])
 
 # Create figure with 2 panels
-fig, axes = plt.subplots(1, 2, figsize=(11, 8), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=tuple(config.get('output', {}).get('figsize', [11, 8])), sharey=True)
 
 # Stress profile - balanced line weights, no colors
 axes[0].plot(sv_mpa, depth, 'k-', label='Sv', linewidth=1.2)
