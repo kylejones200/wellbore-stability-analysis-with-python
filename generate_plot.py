@@ -69,14 +69,9 @@ def pressure_to_ppg(pressure_mpa, depth_m):
     return rho_gcc * 8.345404
 
 
-mud_min_ppg = np.array(
-    [pressure_to_ppg(shmin_mpa[i] * 1.05, depth[i]) for i in range(len(depth))]
-)
+mud_min_ppg = np.array([pressure_to_ppg(shmin_mpa[i] * 1.05, depth[i]) for i in range(len(depth))])
 mud_max_ppg = np.array(
-    [
-        pressure_to_ppg((3 * shmin_mpa[i] - shmax_mpa[i]) / 2, depth[i])
-        for i in range(len(depth))
-    ]
+    [pressure_to_ppg((3 * shmin_mpa[i] - shmax_mpa[i]) / 2, depth[i]) for i in range(len(depth))]
 )
 
 # Create figure with 2 panels
@@ -103,9 +98,7 @@ axes[1].plot(mud_max_ppg, depth, "k--", label="Max", linewidth=1.2)
 
 # Planned mud weight
 planned_mw = 10.5
-axes[1].axvline(
-    planned_mw, color="gray", linestyle="--", linewidth=1, alpha=0.7, label="Planned"
-)
+axes[1].axvline(planned_mw, color="gray", linestyle="--", linewidth=1, alpha=0.7, label="Planned")
 
 axes[1].set_xlabel("Mud Weight (ppg)")
 axes[1].set_xlim(8, 13)
