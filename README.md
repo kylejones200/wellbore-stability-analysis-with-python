@@ -1,4 +1,4 @@
-# Repository
+# Wellbore Stability Analysis with Python
 
 Companion code for a Medium article.
 
