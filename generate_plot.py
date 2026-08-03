@@ -27,7 +27,7 @@ def load_config(config_path=None):
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-# Set publication-quality defaults
+config = load_config()
 
 logger.info("Generating wellbore stability plot...")
 logger.info(f"Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
