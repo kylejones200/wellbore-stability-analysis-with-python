@@ -1,9 +1,0 @@
-model:
-  alpha: 0.7
-output:
-  figures_dir: images
-  figure_format: png
-  figure_dpi: 300
-  figsize:
-  - 11
-  - 8
