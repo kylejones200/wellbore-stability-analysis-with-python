@@ -1,24 +1,20 @@
-# Wellbore Stability Analysis with Python
+# Wellbore Stability Analysis with Python
 
 *Stress profiles and mud weight windows from well log data*
 
----
-
-Drilling a well is a contest with the subsurface stress field. The rock surrounding the wellbore sits under three principal stresses: vertical, maximum horizontal, and minimum horizontal. The borehole wall stays stable only if the drilling fluid pressure falls within a safe window. Too low and the borehole caves in. Too high and you fracture the formation and lose circulation.
+Oil wells contend with a lot of subsurface stress. The rock surrounding the wellbore sits under three principal stresses: vertical, maximum horizontal, and minimum horizontal. The borehole wall stays stable only if the drilling fluid pressure falls within a safe window. Too low and the borehole caves in. Too high and you fracture the formation and lose circulation.
 
 Wellbore stability analysis defines that window from well log data and rock mechanics.
 
-## The Stress Field
+# The Stress Field
 
 Three stresses act on a subsurface rock element.
 
-**Vertical stress (Sv)** is the weight of the overburden. Integrate the density log from the surface:
+Vertical stress (Sv) is the weight of the overburden. Integrate the density log from the surface:
 
 ```python
 import numpy as np
-
 G = 9.80665  # m/s²
-
 def vertical_stress(rhob, depth):
     rho_kg_m3 = rhob * 1000
     weight_per_m = rho_kg_m3 * G
@@ -30,7 +26,7 @@ def vertical_stress(rhob, depth):
     return sv / 1e6  # Pa to MPa
 ```
 
-**Pore pressure (Pp)** is estimated from the density log deviation relative to a normal compaction trend (Eaton's method):
+Pore pressure (Pp) is estimated from the density log deviation relative to a normal compaction trend (Eaton’s method):
 
 ```python
 def pore_pressure(rhob, depth):
@@ -43,7 +39,7 @@ def pore_pressure(rhob, depth):
     return np.clip(pp, ph_mpa * 0.93, sv_mpa - 0.8)
 ```
 
-**Horizontal stresses (Shmin, SHmax)** are estimated from poroelastic relationships. Poisson's ratio (ν) and a tectonic factor are site-specific inputs:
+Horizontal stresses (Shmin, SHmax) are estimated from poroelastic relationships. Poisson’s ratio (ν) and a tectonic factor are site-specific inputs:
 
 ```python
 def horizontal_stresses(sv_mpa, pp_mpa, nu=0.25):
@@ -52,19 +48,19 @@ def horizontal_stresses(sv_mpa, pp_mpa, nu=0.25):
     return shmin, np.clip(shmax, shmin + 1, sv_mpa)
 ```
 
-## The Mud Weight Window
+# The Mud Weight Window
 
 The drilling fluid pressure must stay within two bounds.
 
-The **lower bound** (collapse): mud pressure must stay above the minimum horizontal stress to prevent the borehole wall from shearing in:
+The lower bound (collapse): mud pressure must stay above the minimum horizontal stress to prevent the borehole wall from shearing in:
 
-```
+```ini
 MW_min = 0.90 × Shmin  (expressed in ppg)
 ```
 
-The **upper bound** (fracture initiation): mud pressure must stay below the point at which tensile cracks open at the borehole wall:
+The upper bound (fracture initiation): mud pressure must stay below the point at which tensile cracks open at the borehole wall:
 
-```
+```scss
 MW_max ≈ Pp + 0.72 × (Shmin - Pp) + 0.15 × (Sv - Shmin)
 ```
 
@@ -83,7 +79,7 @@ def mud_weight_window(sv_mpa, shmin_mpa, shmax_mpa, pp_mpa, depth):
     return mw_min, mw_max
 ```
 
-## Putting It Together
+# Putting It Together
 
 ```python
 import matplotlib.pyplot as plt
@@ -91,14 +87,11 @@ import matplotlib.pyplot as plt
 depth = np.linspace(2600, 3400, 400)
 rhob = 2.44 + 0.13 * np.sin(depth / 175) + np.random.normal(0, 0.035, len(depth))
 rhob = np.clip(rhob, 2.1, 2.75)
-
 sv_mpa = vertical_stress(rhob, depth)
 pp_mpa = pore_pressure(rhob, depth)
 shmin_mpa, shmax_mpa = horizontal_stresses(sv_mpa, pp_mpa)
 mw_min, mw_max = mud_weight_window(sv_mpa, shmin_mpa, shmax_mpa, pp_mpa, depth)
-
 fig, axes = plt.subplots(1, 2, figsize=(11, 8), sharey=True)
-
 axes[0].plot(sv_mpa,    depth, 'k-',  linewidth=1.1, label='Sv')
 axes[0].plot(shmax_mpa, depth, 'k-',  linewidth=0.8, alpha=0.55, label='SHmax')
 axes[0].plot(shmin_mpa, depth, 'k:',  linewidth=1.0, label='Shmin')
@@ -107,30 +100,30 @@ axes[0].set_xlabel("Stress (MPa)")
 axes[0].set_ylabel("Depth (m)")
 axes[0].invert_yaxis()
 axes[0].legend(frameon=False, fontsize=9)
-
 axes[1].fill_betweenx(depth, mw_min, mw_max, alpha=0.13)
 axes[1].plot(mw_min, depth, 'k-',  linewidth=1.1, label='Min (collapse)')
 axes[1].plot(mw_max, depth, 'k--', linewidth=1.1, label='Max (fracture)')
 axes[1].axvline(10.5, linewidth=0.9, linestyle=':', label='Planned 10.5 ppg')
 axes[1].set_xlabel("Mud weight (ppg)")
 axes[1].legend(frameon=False, fontsize=9)
-
 plt.tight_layout()
 plt.savefig("wellbore_stability.png", dpi=300, bbox_inches="tight")
 ```
 
-## Reading the Results
+![](https://cdn-images-1.medium.com/max/800/1*hFvamH3ASaXQFhqnMIid3A.png)
 
-**Wide window:** large operational margin. The driller can adjust mud weight without risking collapse or fracture.
+# Reading the Results
 
-**Narrow window (under 0.5 ppg):** precise mud weight control required. Tight windows occur in overpressured formations, tectonically active areas, and at lithology transitions.
+Wide window: large operational margin. The driller can adjust mud weight without risking collapse or fracture.
 
-**Window closure (min > max):** no safe mud weight exists at that depth. Set casing before drilling further, or change trajectory.
+Narrow window (under 0.5 ppg): precise mud weight control required. Tight windows occur in overpressured formations, tectonically active areas, and at lithology transitions.
 
-**Directional wells:** the Kirsch equations above assume a vertical well. For deviated wells, the effective stresses on the borehole wall depend on azimuth and inclination. The most stable drilling azimuth runs along SHmax in strike-slip and normal faulting regimes.
+Window closure (min > max): no safe mud weight exists at that depth. Set casing before drilling further, or change trajectory.
+
+Directional wells: the Kirsch equations above assume a vertical well. For deviated wells, the effective stresses on the borehole wall depend on azimuth and inclination. The most stable drilling azimuth runs along SHmax in strike-slip and normal faulting regimes.
 
 ---
 
-The numbers this analysis produces are estimates, not facts. The density log carries calibration error. Eaton's method for pore pressure is a regional approximation. The horizontal stress ratio is often the least constrained input. Treat the mud weight window as an indication of the risk structure, not a hard boundary.
+The numbers this analysis produces are estimates, not facts. The density log carries calibration error. Eaton’s method for pore pressure is a regional approximation. The horizontal stress ratio is often the least constrained input. Treat the mud weight window as an indication of the risk structure, not a hard boundary.
 
-What the model does reliably: it shows which depth intervals have tight windows, where lithology transitions narrow the margin, and whether the planned mud weight maintains safe margins throughout. That structure is informative even when the absolute values carry plus or minus 1 ppg uncertainty. Run sensitivity analysis on Poisson's ratio, Eaton's exponent, and the tectonic stress ratio to find which assumptions drive the window width. Those are the measurements worth improving before the well is drilled.
+What the model reliably shows which depth intervals have tight windows, where lithology transitions narrow the margin, and whether the planned mud weight maintains safe margins throughout. That structure is informative even when the absolute values carry plus or minus 1 ppg uncertainty. You can run sensitivity analysis on Poisson’s ratio, Eaton’s exponent, and the tectonic stress ratio to find which assumptions drive the window width. Those are the measurements worth improving before the well is drilled.

@@ -1,0 +1,14 @@
+Synthetic density log: 400 samples, seed 42
+Stress profile, MPa (2600 m -> 3400 m)
+  Sv    58.64 -> 77.46
+  SHmax 55.27 -> 73.91
+  Shmin 39.92 -> 57.74
+  Pp    30.56 -> 47.89
+Mud weight window, ppg
+  Min (collapse) 11.70 -> 17.31
+  Max (fracture) 13.06 -> 19.24
+  Narrowest window 1.36 ppg at 2604 m
+  Samples narrower than 0.5 ppg: 0
+  Samples with window closure (min > max): 0
+  Planned 10.5 ppg inside window: 0.0% of samples; below collapse: 100.0%
+Figure: figures/wellbore_stability.png
